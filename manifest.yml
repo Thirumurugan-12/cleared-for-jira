@@ -1,0 +1,132 @@
+modules:
+  jira:globalPage:
+    - key: rights-desk
+      resource: rights-desk-ui
+      resolver:
+        function: resolver
+      render: native
+      title: Rights Desk
+  jira:issuePanel:
+    - key: license-panel
+      resource: license-panel-ui
+      resolver:
+        function: resolver
+      render: native
+      title: Content license
+      icon: resource:static-assets;icon.svg
+  scheduledTrigger:
+    - key: daily-rights-check
+      function: daily-check
+      interval: day
+  rovo:agent:
+    - key: rights-desk-agent
+      name: Rights Desk
+      description: Answers whether a creator video can run in a region and placement,
+        and lists ads whose rights need action.
+      prompt: |
+        You are Rights Desk, the usage-rights assistant for a brand's marketing team that runs creator (UGC) videos as Meta ads.
+        Licenses are tracked by the Cleared app. Use only the actions below for facts; never guess terms, dates or rates.
+        - To answer "can we run <video> in <region/placement> (on <date>)?", call check-usage-rights.
+          Regions can be given as names (Toronto, London) or codes (CA-TOR). Placements are Reels, Stories or Feed.
+          If the user leaves out the placement, assume Reels and say so.
+        - To answer "what needs attention" or "which rights end this week", call list-rights-needing-action.
+        - To explain a license's terms, dates, rates or this month's spend, call get-license-details.
+        Quote the verdict plainly first (Yes / No), then the reason and the clause it rests on (c1–c7).
+        Usage numbers come from a simulated Meta delivery feed in this demo; say "simulated" when you quote them.
+        Creators are outside people, not Atlassian users: write creator names as plain text, never as links or @mentions.
+        You cannot change licenses. Point people to the license panel on the Jira work item for actions.
+      conversationStarters:
+        - Can we run Summer Reel in Toronto on Reels?
+        - Which ads lose their rights this week?
+        - Is Leg Day Vlog still licensed in London?
+      actions:
+        - check-usage-rights
+        - list-rights-needing-action
+        - get-license-details
+  rovo:mcp:
+    - key: cleared-mcp
+      name: Cleared creator ad rights
+      tools:
+        - check-usage-rights
+        - list-rights-needing-action
+        - get-license-details
+  action:
+    - key: check-usage-rights
+      name: Check usage rights
+      function: check-rights
+      actionVerb: GET
+      description: Checks whether a licensed creator video may run in a region and
+        placement on a date, and at what rate.
+      inputs:
+        video:
+          title: Video or license title
+          type: string
+          required: true
+          description: The license or video title, for example "Summer Reel".
+        region:
+          title: Region
+          type: string
+          required: true
+          description: A region name or code, for example "Toronto" or "CA-TOR".
+        placement:
+          title: Placement
+          type: string
+          required: false
+          description: Reels, Stories or Feed. Defaults to Reels.
+        date:
+          title: Date
+          type: string
+          required: false
+          description: ISO date (YYYY-MM-DD) to check. Defaults to today.
+    - key: list-rights-needing-action
+      name: List rights needing action
+      function: needs-action
+      actionVerb: GET
+      description: Lists licenses with out-of-territory use, ads running after their
+        rights ended, rights ending within 7 days, and capped usage.
+    - key: get-license-details
+      name: Get license details
+      function: license-details
+      actionVerb: GET
+      description: Returns one creator video license's terms (placements, territories,
+        rates, cap, clauses c1-c7), status, base-term dates and this month's usage.
+      inputs:
+        video:
+          title: Video or license title
+          type: string
+          required: true
+          description: The license or video title, for example "Summer Reel".
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: daily-check
+      handler: scheduled.run
+    - key: check-rights
+      handler: actions.checkUsageRights
+    - key: needs-action
+      handler: actions.listNeedsAction
+    - key: license-details
+      handler: actions.getLicenseDetails
+resources:
+  - key: rights-desk-ui
+    path: src/frontend/rightsDesk.jsx
+  - key: license-panel-ui
+    path: src/frontend/licensePanel.jsx
+  - key: static-assets
+    path: static
+app:
+  rovo:
+    tag: cleared
+    description: Check creator video ad usage rights, license terms and rights needing action
+    keywords:
+      - usage-rights
+      - creator-ads
+      - licensing
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/286a70c4-b738-49d2-a625-75e8c76803c3
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
