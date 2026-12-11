@@ -4,7 +4,9 @@ Know, before you ship an ad, whether you still have the rights to run it.
 
 This is a Forge app for brand marketing teams that run creator (UGC) videos as Meta ads. It keeps a rights register in Jira, puts a license panel on each ad's work item, and runs deterministic trust rules: out-of-territory use is flagged, usage after the rights end is caught, and spend stays under a monthly cap. It also includes rules-based contract review and a Rovo agent that answers "can we run this in Toronto?".
 
+- **Judges: start with the 10-minute test path in [`docs/JUDGES.md`](docs/JUDGES.md).**
 - Spec and plan: [`docs/SPEC.md`](docs/SPEC.md)
+- [Privacy policy](docs/PRIVACY.md) · [Terms of use](docs/TERMS.md)
 - Rebuilt for Forge from our earlier RoyaltyMeter project (a FastAPI backend). Only the domain rules and ideas were ported; this is a new Forge codebase.
 
 ## Layout
