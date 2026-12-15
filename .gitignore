@@ -16,3 +16,6 @@ node_modules/
 
 # Private research (competitor notes)
 docs/research/
+
+# Submission drafts (strategy, kept local)
+docs/submission/
