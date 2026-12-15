@@ -70,4 +70,6 @@ A **daily check** converts licenses to metered at the end of the base term, ends
 
 ## Clean up
 
-Click **Reset demo** to restore the demo data, or uninstall the app to delete everything.
+- **Reset demo** restores the three demo licenses. It also unlinks them from work items, so attach Summer Reel again if you want the panel back.
+- To remove one license, open it on Rights Desk and use **Delete license** at the bottom (it asks you to confirm).
+- Uninstalling the app deletes all of its data.
