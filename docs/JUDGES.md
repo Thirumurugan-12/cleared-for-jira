@@ -4,6 +4,8 @@ Cleared tells a brand's marketing team, before they ship an ad, whether they sti
 
 Usage numbers come from a built-in, clearly labelled **Meta delivery simulator**. The app does not connect to Meta.
 
+**App ID:** `ari:cloud:ecosystem::app/286a70c4-b738-49d2-a625-75e8c76803c3`
+
 ## 0. Install (1 min)
 
 1. Open the install link: **`<INSTALL LINK>`**
