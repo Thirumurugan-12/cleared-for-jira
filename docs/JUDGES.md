@@ -8,7 +8,7 @@ Usage numbers come from a built-in, clearly labelled **Meta delivery simulator**
 
 ## 0. Install (1 min)
 
-1. Open the install link: **`<INSTALL LINK>`**
+1. Open the installation link given in the Devpost submission ("Installation link for the judges").
 2. Pick your Jira site and approve. The app asks for `read:jira-work`, `write:jira-work` and `storage:app`. It sends no data outside Atlassian.
 
 ## 1. Load the demo (30 s)
