@@ -16,11 +16,11 @@ Usage numbers come from a built-in, clearly labelled **Meta delivery simulator**
 1. In Jira, go to **Apps → Rights Desk**.
 2. Click **Load demo workspace**.
 
-You should see 3 licenses, **2 need action** (1 urgent), and about $700 spend this month:
+You should see 3 licenses, **3 need action** (1 urgent), and roughly $900 of spend this month (figures shift a little day to day, because the simulated history is relative to today):
 
 - **Leg Day Vlog**: fixed-term license, rights ended, but the ad is still delivering, so it shows *Out of rights* (red).
 - **Summer Reel**: base term ends in 3 days, then converts to metered (amber).
-- **Unboxing**: metered, close to its $250 monthly cap.
+- **Unboxing**: metered, at its $250 monthly cap, so extra usage is *held, not billed*.
 
 ## 2. The register (1 min)
 
