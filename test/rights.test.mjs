@@ -55,6 +55,9 @@ test('licensing a breach adds the region and bills the stored usage under c7', (
   const u = usageSummary(lic, NOW);
   assert.equal(u.costCents, 3750);
   assert.equal(u.rows[0].clause, 'c7');
+  const r = checkRights(lic, { placement: 'reels', region: 'CA-TOR' }, NOW);
+  assert.equal(r.verdict, 'allowed');
+  assert.match(r.message, /clause c7/);
   assert.notEqual(displayStatus(lic, NOW), 'breach');
   assert.throws(() => resolveBreach(lic, lic.breaches[0].id, 'stop'), /already licensed/);
 });

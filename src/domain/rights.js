@@ -241,8 +241,15 @@ export function checkRights(license, { placement, region, date } = {}, now = new
     }
     return { verdict: 'out_of_rights', message: `No. Rights for "${license.title}" end on ${dayOf(license.baseEndDate)}. Running it after that needs a renewal with ${license.creator}.` };
   }
+  // A placement/region added by licensing an out-of-territory run rests on clause c7, not c2.
+  const viaBreach = (license.breaches || []).some((b) => b.status === 'licensed'
+    && b.placement === placement && b.region === region);
+  const until = !end ? 'until further notice'
+    : t.onExpiry === 'convert_to_metered'
+      ? `in its base term until ${dayOf(license.baseEndDate)}, then metered (clause c4)`
+      : `until ${dayOf(license.baseEndDate)}`;
   return { verdict: 'allowed', rateCents: rate,
-    message: `Yes. ${where} is licensed for "${license.title}" until ${end ? dayOf(license.baseEndDate) : 'further notice'}, at ${money(rate)} per 1,000 impressions (clause c2).` };
+    message: `Yes. ${where} is licensed for "${license.title}" ${until}, at ${money(rate)} per 1,000 impressions (clause ${viaBreach ? 'c7' : 'c2'}).` };
 }
 
 /** Items for the "Needs action" list. */
