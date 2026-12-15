@@ -49,7 +49,7 @@ export function useAction(onResult) {
 
 function TermsLine({ lic }) {
   const left = lic.daysLeft;
-  const when = lic.status === 'metered' ? 'Base term ended; metered at agreed rates'
+  const when = lic.lifecycle === 'metered' ? 'Base term ended; metered at agreed rates'
     : left === null ? '' : left > 0 ? `${left} day${left === 1 ? '' : 's'} left in base term` : 'Base term ended';
   return (
     <Text>

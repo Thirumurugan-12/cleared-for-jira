@@ -57,8 +57,34 @@ function NeedsAction({ items, open }) {
   );
 }
 
+/** Permanent delete, with an inline confirmation step. */
+function DeleteLicense({ lic, onDeleted }) {
+  const [confirming, setConfirming] = useState(false);
+  const act = useAction(() => onDeleted());
+  if (!confirming) {
+    return <Inline><Button appearance="subtle" onClick={() => setConfirming(true)}>Delete license</Button></Inline>;
+  }
+  return (
+    <SectionMessage appearance="warning" title={`Delete "${lic.title}"?`}>
+      <Stack space="space.100">
+        <Text>
+          This permanently removes the license, its usage and its activity history
+          {lic.issueKey ? `, and unlinks it from ${lic.issueKey}` : ''}. It can't be undone.
+        </Text>
+        <ErrorMessage error={act.error} />
+        <Inline space="space.100">
+          <Button appearance="danger" isDisabled={!!act.busy} onClick={() => act.run('deleteLicense', { id: lic.id })}>
+            {act.busy ? 'Deleting…' : 'Delete permanently'}
+          </Button>
+          <Button appearance="subtle" isDisabled={!!act.busy} onClick={() => setConfirming(false)}>Cancel</Button>
+        </Inline>
+      </Stack>
+    </SectionMessage>
+  );
+}
+
 const termText = (l) =>
-  l.status === 'metered' ? 'Metered' : l.daysLeft === null ? '—' : l.daysLeft > 0 ? `${l.daysLeft} days left` : 'Ended';
+  l.lifecycle === 'metered' ? 'Metered' : l.daysLeft === null ? '—' : l.daysLeft > 0 ? `${l.daysLeft} days left` : 'Ended';
 
 function Register({ licenses, open }) {
   const rows = licenses.map((l) => ({
@@ -114,7 +140,12 @@ function App() {
           <Button appearance="subtle" onClick={back}>← All licenses</Button>
         </Inline>
         {selected
-          ? <LicenseView lic={selected} onChange={(lic) => lic && setSelected(lic)} />
+          ? (
+            <Stack space="space.300">
+              <LicenseView lic={selected} onChange={(lic) => lic && setSelected(lic)} />
+              <DeleteLicense lic={selected} onDeleted={back} />
+            </Stack>
+          )
           : <LicenseForm options={options} onCancel={back}
               onCreated={(lic) => { setCreating(false); setSelected(lic); }} />}
       </Stack>

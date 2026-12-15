@@ -18,7 +18,7 @@ function summary(lic, now = new Date()) {
   const status = displayStatus(lic, now);
   const usage = usageSummary(lic, now);
   return {
-    id: lic.id, title: lic.title, creator: lic.creator, issueKey: lic.issueKey, kind: lic.kind, demo: !!lic.demo,
+    id: lic.id, title: lic.title, creator: lic.creator, issueKey: lic.issueKey, kind: lic.kind, lifecycle: lic.lifecycle, demo: !!lic.demo,
     status, statusLabel: STATUS_META[status].label, statusAppearance: STATUS_META[status].appearance,
     daysLeft: daysLeft(lic, now), baseEndDate: lic.baseEndDate,
     regions: lic.terms.regions.map(regionLabel), placements: lic.terms.placements.map(placementLabel),

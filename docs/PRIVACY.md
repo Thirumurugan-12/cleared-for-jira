@@ -43,11 +43,11 @@ We do not sell, rent or share app data with anyone. We cannot see your site's ap
 
 Data stays in your site's Forge storage until someone deletes it:
 
+- **Delete license** (on the license, in Rights Desk) permanently removes that license, its usage and its activity history, including any creator name and account IDs in it.
 - **Reset demo** replaces the demo licenses and their history.
-- **Uninstall the app** and Atlassian deletes the app's stored data under its Forge data-retention rules.
-- To remove a single license or a person's data without uninstalling, ask us (see above). This version has no delete button in the UI.
+- **Uninstall the app** and Atlassian deletes all of the app's stored data under its Forge data-retention rules.
 
-If an Atlassian user closes their account, their account ID may remain in license histories. Ask us (see above) and we will explain how to remove it.
+If an Atlassian user closes their account, their account ID may remain in license histories until the license is deleted.
 
 ## Children
 
