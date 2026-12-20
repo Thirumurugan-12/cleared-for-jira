@@ -2,14 +2,14 @@
 
 Cleared tells a brand's marketing team, before they ship an ad, whether they still have the rights to run the creator video in it. Everything below works on a plain Jira Cloud site. Rovo is needed only for steps 6 and 7.
 
-Usage numbers come from a built-in, clearly labelled **Meta delivery simulator**. The app does not connect to Meta.
+Delivery checks (out-of-territory flagging, the monthly cap, after-rights use and spend) need ad delivery data. This version has no Meta connection, so that data comes only from the built-in, labelled **Meta delivery simulator**. A live Meta Marketing API feed is the next step. The register, rights checks, expiry alerts, contract review and campaign goal work on real licenses today.
 
 **App ID:** `ari:cloud:ecosystem::app/286a70c4-b738-49d2-a625-75e8c76803c3`
 
 ## 0. Install (1 min)
 
 1. Open the installation link given in the Devpost submission ("Installation link for the judges").
-2. Pick your Jira site and approve. The app asks for `read:jira-work`, `write:jira-work` and `storage:app`. It sends no data outside Atlassian.
+2. Pick your Jira site and approve. The app asks for `read:jira-work`, `write:jira-work`, `storage:app`, and two read-only Teamwork Graph scopes (`read:graph:issue:jira`, `read:graph:goal:atlassian`) for the campaign goal. It sends no data outside Atlassian.
 
 ## 1. Load the demo (30 s)
 
@@ -34,6 +34,8 @@ Open the **All licenses** tab: status, days left, territories, spend against cap
 
 The panel shows this month's spend, projection, cap and a daily impressions chart, right where the ad is managed.
 
+Under the terms line, the panel also shows the **campaign goal** this work item contributes to, read from Teamwork Graph, and whether it is still running (not archived, due date not passed). It needs Atlassian Goals on the site and a goal linked to the work item; otherwise it says quietly that no goal is linked.
+
 ## 4. Catch an out-of-territory run (2 min)
 
 1. In the panel, click **Simulate a Toronto run**. Toronto is not in Summer Reel's territories.
@@ -51,6 +53,7 @@ Click **Ask Rovo**, switch to the **Rights Desk** agent, and try:
 - "Can we run Summer Reel in Toronto on Reels?" (before step 4 it answers No and quotes the c7 rate; after it, Yes)
 - "Which ads lose their rights this week?"
 - "What's the cap on Unboxing, and how much have we spent?"
+- "Which campaign is ADS-1 part of, and is it still running?" (use your own work item key; it answers from Teamwork Graph, or says no goal is linked)
 
 ## 7. Use the same tools from Claude Code or Cursor (2 min, needs Rovo)
 

@@ -1,6 +1,6 @@
 # Privacy policy: Cleared: creator ad rights for Jira
 
-Last updated: 11 December 2026
+Last updated: 20 December 2026
 
 Cleared is an Atlassian Forge app for Jira. It was built for the Codegeist 2026 hackathon and is provided free, as is. This policy explains what data the app handles, where that data is kept, and what it is used for.
 
@@ -32,8 +32,9 @@ Contract text pasted into **Contract review** is checked by the app's own Forge 
 ## What the app does in your Jira site
 
 - It reads work items you attach licenses to (`read:jira-work`).
+- When a license panel opens, or the Rovo agent is asked about a campaign, it asks Teamwork Graph which Atlassian goal that work item contributes to, and reads the goal's name, link, archived flag and due date (`read:graph:issue:jira`, `read:graph:goal:atlassian`). This runs as the person viewing, so it returns only goals they can already see. The goal is shown and not stored.
 - Once a day it adds a comment to a linked work item when that ad's rights are about to end or have ended (`write:jira-work`). The comment is posted by the app, not as any user.
-- Rovo agent actions and MCP tools are **read-only**. They return license data to the person asking. License data is shared across the site: anyone who can open the app, use its Rovo agent or connect an allowed MCP client can read every license. When someone uses the Rovo agent, or connects an MCP client, the question and the answer are processed by Rovo or by that client under their own terms.
+- Rovo agent actions and MCP tools are **read-only**: the three MCP tools, and the agent's fourth action, which reads the campaign goal described above. They return license data to the person asking. License data is shared across the site: anyone who can open the app, use its Rovo agent or connect an allowed MCP client can read every license. When someone uses the Rovo agent, or connects an MCP client, the question and the answer are processed by Rovo or by that client under their own terms.
 
 ## Sharing
 
