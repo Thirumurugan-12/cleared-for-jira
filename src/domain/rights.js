@@ -159,11 +159,33 @@ export function resolveBreach(license, breachId, action, { actor = 'user', note 
       regions: t.regions.includes(b.region) ? t.regions : [...t.regions, b.region],
       rates,
     });
-    for (const u of license.usage) {
-      if (u.breachId === b.id) { u.status = 'billed'; u.rateCents = b.proposedRate; u.fromBreach = true; }
+    // Re-rate the held impressions at the c7 rate, still under the monthly cap (c5):
+    // bill up to the cap's headroom in each month and hold the rest, never bill above it.
+    const cap = license.terms.monthlyCapCents;
+    const billedIn = new Map();
+    let held = 0;
+    const rows = license.usage.filter((u) => u.breachId === b.id).sort((x, y) => x.day.localeCompare(y.day));
+    for (const u of rows) {
+      const month = monthOf(u.day);
+      if (!billedIn.has(month)) billedIn.set(month, monthBilledCents(license, month));
+      const room = cap ? Math.max(0, cap - billedIn.get(month)) : Infinity;
+      const fits = license.capHeld ? 0 : Math.min(u.impressions, Math.floor((room * 1000) / b.proposedRate + 1e-9));
+      const over = u.impressions - fits;
+      u.rateCents = b.proposedRate;
+      u.fromBreach = true;
+      if (fits > 0) {
+        u.status = 'billed';
+        u.impressions = fits;
+        billedIn.set(month, billedIn.get(month) + (fits * b.proposedRate) / 1000);
+        if (over > 0) license.usage.push({ ...u, status: 'held', impressions: over });
+      } else {
+        u.status = 'held';
+      }
+      if (over > 0) { held += over; license.capHeld = true; }
     }
     b.status = 'licensed';
-    log(license, now, actor, `Licensed ${where} at ${money(b.proposedRate)} per 1k (clause c7).`);
+    log(license, now, actor, `Licensed ${where} at ${money(b.proposedRate)} per 1k (clause c7).${held
+      ? ` ${held.toLocaleString('en-US')} of its impressions are held, not billed: the monthly cap is reached (clause c5).` : ''}`);
   } else {
     b.status = action === 'stop' ? 'stopped' : 'disputed';
     log(license, now, actor, `${action === 'stop' ? 'Stopped' : 'Disputed'} out-of-territory use in ${where}.${note ? ` Note: ${note}` : ''}`);

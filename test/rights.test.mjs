@@ -71,6 +71,28 @@ test('usage over the monthly cap is held, not billed', () => {
   assert.equal(displayStatus(lic, NOW), 'cap_reached');
 });
 
+test('licensing a breach near the cap bills only up to the cap and holds the rest (c5)', () => {
+  const lic = make({ monthlyCapCents: 3000 });
+  ingestUsage(lic, [ev('US-TX', 10000, 2), ev('CA-TOR', 10000, 1)], { now: NOW }); // $25.00 billed, $5.00 headroom
+  resolveBreach(lic, lic.breaches[0].id, 'license', { now: NOW });
+  const u = usageSummary(lic, NOW);
+  assert.equal(u.costCents, 3000); // never above the cap
+  assert.equal(u.billedImpressions, 10000 + 1333); // $5.00 at $3.75 per 1k
+  assert.equal(u.heldImpressions, 10000 - 1333);
+  assert.equal(u.flaggedImpressions, 0);
+  assert.equal(displayStatus(lic, NOW), 'cap_reached');
+  assert.match(lic.history[0].text, /8,667 of its impressions are held, not billed: the monthly cap is reached \(clause c5\)/);
+});
+
+test('licensing a breach when the cap is already reached holds all of it', () => {
+  const lic = make({ monthlyCapCents: 2500 });
+  ingestUsage(lic, [ev('US-TX', 10000, 2), ev('US-TX', 1000, 2), ev('CA-TOR', 4000, 1)], { now: NOW });
+  resolveBreach(lic, lic.breaches[0].id, 'license', { now: NOW });
+  const u = usageSummary(lic, NOW);
+  assert.equal(u.costCents, 2500);
+  assert.equal(u.heldImpressions, 1000 + 4000);
+});
+
 test('metered license converts at base-term end and keeps billing', () => {
   const lic = make({}, ago(31));
   assert.equal(lic.lifecycle, 'metered');

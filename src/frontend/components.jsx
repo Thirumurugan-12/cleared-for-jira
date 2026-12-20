@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   Box, Stack, Inline, Heading, Text, Strong, Em, Button, ButtonGroup, Lozenge, SectionMessage, DynamicTable,
-  Select, Textfield, TextArea, Label, BarChart, Tabs, TabList, Tab, TabPanel, Link, xcss,
+  Select, Textfield, TextArea, Label, BarChart, Tabs, TabList, Tab, TabPanel, Link, User, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
@@ -183,12 +183,18 @@ function Clauses({ lic }) {
   );
 }
 
+// History actors are 'system', 'user', 'agent', or the Atlassian account ID of the person who decided.
+const isAccountId = (actor) => !!actor && !['system', 'user', 'agent'].includes(actor);
+
 function History({ lic }) {
   if (!lic.history.length) return <Text>No activity yet.</Text>;
   return (
     <Stack space="space.075">
       {lic.history.map((h, i) => (
-        <Text key={i}><Strong>{localDateTime(h.at)}</Strong> · {h.text}</Text>
+        <Inline key={i} space="space.075" alignBlock="center" shouldWrap>
+          <Text><Strong>{localDateTime(h.at)}</Strong> · {h.text}</Text>
+          {isAccountId(h.actor) && <User accountId={h.actor} />}
+        </Inline>
       ))}
     </Stack>
   );
