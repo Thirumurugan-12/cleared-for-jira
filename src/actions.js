@@ -2,6 +2,8 @@
 import { STATUS_META, checkRights, daysLeft, displayStatus, needsAction, openBreaches, usageSummary } from './domain/rights.js';
 import { money, parsePlacement, parseRegion, placementLabel, regionLabel, REGIONS } from './domain/terms.js';
 import { findByTitle, listLicenses } from './store.js';
+import { cloudIdOf, goalSentence } from './domain/goals.js';
+import { goalForWorkItem } from './teamworkGraph.js';
 
 const inputs = (payload) => payload?.inputs ?? payload ?? {};
 
@@ -64,4 +66,16 @@ export async function getLicenseDetails(payload) {
       proposedRate: `${money(b.proposedRate)} per 1k (clause c7)`,
     })),
   };
+}
+
+/** The goal the ad's work item contributes to, from Teamwork Graph, and whether it is still live. */
+export async function getCampaignGoal(payload, context) {
+  // Rovo puts the site and the open work item in payload.context; inputs come from the model, so check them.
+  const where = payload?.context ?? {};
+  const given = String(inputs(payload).issueKey ?? '').trim().toUpperCase();
+  const issueKey = /^[A-Z][A-Z0-9_]*-\d+$/.test(given) ? given : String(where.jira?.issueKey ?? '').toUpperCase();
+  if (!issueKey) return { linked: false, reason: 'no_issue', message: 'Give the ad\'s Jira work item key, for example ADS-1.' };
+  const issueId = where.jira?.issueKey && String(where.jira.issueKey).toUpperCase() === issueKey ? where.jira.issueId : undefined;
+  const r = await goalForWorkItem({ issueKey, issueId, cloudId: where.cloudId ?? cloudIdOf(context) });
+  return { issueKey, ...r, message: goalSentence(r) };
 }

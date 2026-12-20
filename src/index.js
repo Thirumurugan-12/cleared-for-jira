@@ -9,6 +9,8 @@ import { SAMPLE_CONTRACT, reviewContract } from './domain/redFlags.js';
 import { simulateBreachRun, simulateDelivery } from './domain/simulator.js';
 import { buildDemoLicenses } from './domain/demo.js';
 import * as store from './store.js';
+import { cloudIdOf } from './domain/goals.js';
+import { goalForWorkItem } from './teamworkGraph.js';
 
 const resolver = new Resolver();
 
@@ -68,7 +70,11 @@ resolver.define('getForIssue', async ({ context }) => {
   const lic = key ? await store.licenseForIssue(key) : null;
   const unlinked = lic ? [] : (await store.listLicenses()).filter((l) => !l.issueKey)
     .map((l) => ({ value: l.id, label: `${l.title} — ${l.creator}` }));
-  return { issueKey: key, license: lic ? detail(lic) : null, unlinked };
+  // Campaign context from Teamwork Graph; never blocks the panel.
+  const goal = key
+    ? await goalForWorkItem({ issueKey: key, issueId: context.extension?.issue?.id, cloudId: cloudIdOf(context) })
+    : { linked: false, reason: 'no_context' };
+  return { issueKey: key, license: lic ? detail(lic) : null, unlinked, goal };
 });
 
 resolver.define('createLicense', async ({ payload, context }) => {

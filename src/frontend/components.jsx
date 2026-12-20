@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   Box, Stack, Inline, Heading, Text, Strong, Em, Button, ButtonGroup, Lozenge, SectionMessage, DynamicTable,
-  Select, Textfield, TextArea, Label, BarChart, Tabs, TabList, Tab, TabPanel, xcss,
+  Select, Textfield, TextArea, Label, BarChart, Tabs, TabList, Tab, TabPanel, Link, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
@@ -56,6 +56,27 @@ function TermsLine({ lic }) {
       {lic.placements.join(', ')} · {lic.regions.join(', ')} · {lic.kind === 'metered' ? 'Converts to metered' : 'Fixed term'} · {when}
     </Text>
   );
+}
+
+/** The campaign goal this work item contributes to, from Teamwork Graph. Quiet when there is none. */
+export function GoalLine({ goal }) {
+  if (!goal) return null;
+  if (goal.linked) {
+    const g = goal.goal;
+    return (
+      <Inline space="space.075" alignBlock="center" shouldWrap>
+        <Text>Campaign goal:</Text>
+        <Text>{g.url ? <Link href={g.url} openNewTab>{g.name}</Link> : <Strong>{g.name}</Strong>}</Text>
+        {g.live ? <Lozenge appearance="success">Still running</Lozenge> : <Lozenge appearance="moved">No longer live</Lozenge>}
+        {g.dueDateEndedAt && <Text>· due {localDate(g.dueDateEndedAt)}</Text>}
+      </Inline>
+    );
+  }
+  if (goal.reason === 'no_goal') {
+    return <Text><Em>No goal linked to this work item (or the site has not granted Cleared access to goals).</Em></Text>;
+  }
+  if (goal.reason === 'graph_error') return <Text><Em>Campaign goal unavailable: Teamwork Graph did not answer.</Em></Text>;
+  return null;
 }
 
 function Breaches({ lic, act }) {
@@ -174,7 +195,7 @@ function History({ lic }) {
 }
 
 /** The full license view used by the issue panel and the Rights Desk detail. */
-export function LicenseView({ lic, onChange, extraActions }) {
+export function LicenseView({ lic, onChange, extraActions, goal }) {
   const act = useAction((res) => onChange?.(res?.license ?? res));
   return (
     <Stack space="space.200">
@@ -184,6 +205,7 @@ export function LicenseView({ lic, onChange, extraActions }) {
         <Text>by {lic.creator}</Text>
       </Inline>
       <TermsLine lic={lic} />
+      <GoalLine goal={goal} />
       <ErrorMessage error={act.error} />
       <Breaches lic={lic} act={act} />
       <AfterRights lic={lic} act={act} />

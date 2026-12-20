@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Stack, Inline, Text, Button, Select, Label, Spinner, SectionMessage } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { ErrorMessage, LicenseForm, LicenseView } from './components';
+import { ErrorMessage, GoalLine, LicenseForm, LicenseView } from './components';
 
 function App() {
   const [state, setState] = useState(null);
@@ -26,7 +26,7 @@ function App() {
 
   if (state.license) {
     return (
-      <LicenseView lic={state.license} onChange={(lic) => lic && setState((s) => ({ ...s, license: lic }))}
+      <LicenseView lic={state.license} goal={state.goal} onChange={(lic) => lic && setState((s) => ({ ...s, license: lic }))}
         extraActions={
           <Button appearance="subtle" onClick={async () => { await invoke('detachLicense', { id: state.license.id }); load(); }}>
             Detach from {state.issueKey}
@@ -45,6 +45,7 @@ function App() {
       <SectionMessage appearance="information" title="No creator license on this work item">
         <Text>Attach the usage license for the creator video this ad uses, and Cleared tracks its term, territories and spend here.</Text>
       </SectionMessage>
+      <GoalLine goal={state.goal} />
       {state.unlinked.length > 0 && (
         <Stack space="space.100">
           <Label labelFor="pick">Attach an existing license</Label>
